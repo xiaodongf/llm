@@ -219,7 +219,7 @@ def main() -> int:
     thresholds = {
         "serve": (24.0, 28.0, "Profile A (qwen4-daily: UD-IQ4_XS + engram-Q8_0, 64K)"),
         "serve-max": (29.5, 48.0, "Profile B (qwen4-max: UD-Q4_K_XL + engram-BF16, 128K)"),
-        "inspect": (24.0, 48.0, "Phase 3 White-Box FP8 (Qwen4MoeForCausalLM + 16 GiB RAM buffer)"),
+        "inspect": (19.5, 48.0, "Phase 3 White-Box FP8 (~17 GB VRAM + ~41 GiB RAM via native-FP8 loader)"),
         "inspect-sae": (14.0, 16.0, "Layer-4 SAE Sidecar (Gemma-3-4B-IT + Gemma Scope 2)"),
     }
     min_vram_gb, min_ram_gib, label = thresholds[args.mode]
