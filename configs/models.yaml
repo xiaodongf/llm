@@ -1,0 +1,67 @@
+# Single source of truth for pinned model revisions, file manifests, and local runtimes.
+# Pinned on 2026-12-20 so benchmarks and inspection reports remain 100% reproducible.
+
+vault_root: /mnt/data2/llm-store
+
+runtimes:
+  llama_cpp:
+    tag: "b13559"
+    build_mode: "native-ubuntu22.04-cuda12.8-sm89"
+    notes: "Built natively via zero-sudo micromamba CUDA 12.8 toolchain (prebuilt Ubuntu assets require GLIBC 2.38 / Ubuntu 24.04)"
+  llama_swap:
+    tag: "v285"
+    url: "https://github.com/mostlygeek/llama-swap/releases/download/v285/llama-swap_285_linux_amd64.tar.gz"
+
+models:
+  qwen4_gguf:
+    repo_id: "unsloth/Qwen4-35B-A3B-GGUF"
+    revision: "3260a77d6f04ad2a5b227b1915b6a1d148140fad"
+    local_subdir: "gguf/qwen4-35b-a3b"
+    license: "apache-2.0"
+    # Note: we intentionally skip the bundled -00002-of-00002.gguf split-2 files
+    # and instead load modular Engram tables via llama.cpp --ple.
+    files:
+      phase1_core:
+        - "UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"
+        - "engram/Qwen4-35B-A3B-engram-Q8_0.gguf_file"
+        - "mmproj-BF16.gguf"
+        - "MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf"
+      phase2_extras:
+        - "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf"
+        - "engram/Qwen4-35B-A3B-engram-BF16.gguf_file"
+        - "engram/Qwen4-35B-A3B-engram-IQ4_NL.gguf_file"
+
+  qwen4_fp8:
+    repo_id: "Qwen/Qwen4-35B-A3B-FP8"
+    revision: "96ea0a8503cae69ab63ba4710bce595e50d2998e"
+    license: "apache-2.0"
+    purpose: "Phase 3 white-box PyTorch inspection (exact BF16 on all non-expert core modules, ~32 GB RAM)"
+
+  qwen4_bf16_ref:
+    repo_id: "Qwen/Qwen4-35B-A3B"
+    revision: "c93e56b88723044caa5fb44d752795e41f7a0cc8"
+    license: "apache-2.0"
+    optional: true
+    purpose: "Optional full BF16 reference (113.65 GB; not pre-fetched by default due to 4.5 GiB host swap)"
+
+  gemma3_4b_it:
+    repo_id: "google/gemma-3-4b-it"
+    revision: "093f9f388b31de276ce2de164bdc2081324b9767"
+    gated: true
+    license: "gemma"
+    purpose: "Layer-4 SAE & circuit-tracer sidecar base model (~8.6 GB BF16)"
+
+  gemma_scope_2_4b_it:
+    repo_id: "google/gemma-scope-2-4b-it"
+    revision: "3e94b68be95290aada5b7525cf431d3040f81bb1"
+    gated: false
+    license: "cc-by-4.0"
+    # Pull only params.safetensors + config.json (skipping large examples.safetensors)
+    # for 16k resid_post (medium L0) and all-layer 16k small_affine transcoders for circuit-tracer.
+    allow_patterns:
+      - "README.md"
+      - "resid_post/*_width_16k_l0_medium/config.json"
+      - "resid_post/*_width_16k_l0_medium/params.safetensors"
+      - "transcoder_all/*_width_16k_l0_small_affine/config.json"
+      - "transcoder_all/*_width_16k_l0_small_affine/params.safetensors"
+    purpose: "Pre-trained JumpReLU SAEs & all-layer affine transcoders for Gemma-3-4B-IT (~12.8 GB)"

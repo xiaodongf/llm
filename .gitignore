@@ -1,0 +1,38 @@
+# Local environment & secrets
+.env
+.env.local
+.webui_secret_key
+
+# Python & uv
+.venv/
+**/.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+**/.ipynb_checkpoints/
+
+# Large model weights, caches, and raw outputs (belong in /mnt/data2/llm-store)
+*.gguf
+*.gguf_file
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.onnx
+models/
+weights/
+logs/
+tmp/
+*.log
+
+# OS & editor
+.DS_Store
+.vscode/
+.idea/

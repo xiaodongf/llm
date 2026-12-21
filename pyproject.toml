@@ -1,0 +1,47 @@
+[project]
+name = "qwen4-llm-lab"
+version = "0.1.0"
+description = "Local coding workbench and 4-layer deep inspection lab for Qwen/Qwen4-35B-A3B"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "torch>=2.6.0",
+    "transformers>=5.27.1",
+    "accelerate>=1.5.0",
+    "safetensors>=0.5.0",
+    "huggingface_hub>=0.30.0",
+    "nnsight>=0.8.4",
+    "inspect-ai>=0.3.200",
+    "openai>=1.70.0",
+    "pydantic>=2.10.0",
+    "pyyaml>=6.0.2",
+    "python-dotenv>=1.0.1",
+    "psutil>=6.1.0",
+    "rich>=13.9.0",
+    "httpx>=0.28.0",
+    "pillow>=11.0.0",
+    "numpy>=2.1.0",
+    "pandas>=2.2.3",
+    "plotly>=6.0.0",
+    "scipy>=1.15.0",
+    "jupyterlab>=4.3.0",
+    "ipykernel>=6.29.5",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "ruff>=0.9.0",
+]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"

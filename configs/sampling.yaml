@@ -1,0 +1,62 @@
+# Official Qwen/Qwen4-35B-A3B sampling presets (verified from HF README.md)
+
+thinking_default:
+  description: "Official Qwen4 thinking mode (reasoning_effort=high)"
+  temperature: 1.0
+  top_p: 0.95
+  top_k: 20
+  min_p: 0.0
+  presence_penalty: 0.0
+  repetition_penalty: 1.0
+  chat_template_kwargs:
+    reasoning_effort: "high"
+    preserve_thinking: true
+
+thinking_deep:
+  description: "Maximum reasoning depth for hard refactoring / debugging"
+  temperature: 1.0
+  top_p: 0.95
+  top_k: 20
+  min_p: 0.0
+  presence_penalty: 0.0
+  repetition_penalty: 1.0
+  chat_template_kwargs:
+    reasoning_effort: "xhigh"
+    preserve_thinking: true
+
+thinking_fast:
+  description: "Low-effort thinking for quick iterations"
+  temperature: 1.0
+  top_p: 0.95
+  top_k: 20
+  min_p: 0.0
+  presence_penalty: 0.0
+  repetition_penalty: 1.0
+  chat_template_kwargs:
+    reasoning_effort: "low"
+    preserve_thinking: true
+
+non_thinking:
+  description: "Official Qwen4 non-thinking mode (fast direct answers; llama.cpp requires enable_thinking=false with reasoning_effort=off)"
+  temperature: 0.7
+  top_p: 0.80
+  top_k: 20
+  min_p: 0.0
+  presence_penalty: 1.5
+  repetition_penalty: 1.0
+  chat_template_kwargs:
+    enable_thinking: false
+    reasoning_effort: "off"
+    preserve_thinking: false
+
+deterministic_coding:
+  description: "Low-variance preset for reproducible benchmarks, tool calls, and strict JSON"
+  temperature: 0.1
+  top_p: 0.95
+  top_k: 20
+  min_p: 0.0
+  presence_penalty: 0.0
+  repetition_penalty: 1.0
+  chat_template_kwargs:
+    reasoning_effort: "high"
+    preserve_thinking: true
