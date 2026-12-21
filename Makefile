@@ -1,4 +1,4 @@
-.PHONY: help bootstrap download-all download-p1 download-gemma gpu-status gpu-inspect serve stop ui bench inspect-p2 inspect-p3 inspect-sae inspect-view lab
+.PHONY: help bootstrap download-all download-p1 download-gemma gpu-status gpu-inspect serve stop ui bench inspect-p2 inspect-p3 inspect-sae inspect-view test-unit test-integration agent lab
 
 SHELL := /bin/bash
 UV := $(HOME)/.local/bin/uv
@@ -21,6 +21,9 @@ help:
 	@echo "  make inspect-p3    Run Phase 3 white-box Qwen4 FP8 suite (Exp 3.1..3.5 + report)"
 	@echo "  make inspect-sae   Run Phase 3.6 Layer-4 Gemma Scope 2 SAE & circuit-tracer sidecar (.venv-sae)"
 	@echo "  make inspect-view  Open Inspect AI web viewer on /mnt/data2/llm-store/eval_logs/inspect_effort"
+	@echo "  make test-unit     Run fast offline unit tests for integration/qwen4_client and agent tools"
+	@echo "  make test-integration Run live Phase 4 integration & tool-call stress suite -> reports/phase4_integration.md"
+	@echo "  make agent TASK='...' Run local Qwen4 coding agent CLI against this repo (read-only by default)"
 	@echo "  make lab           Launch JupyterLab with qwen4-lab & sae-sidecar kernels"
 
 bootstrap:
@@ -72,6 +75,15 @@ inspect-sae:
 
 inspect-view:
 	$(UV) run inspect view --log-dir /mnt/data2/llm-store/eval_logs/inspect_effort --host 127.0.0.1 --port 7575
+
+test-unit:
+	$(UV) run pytest -q tests/
+
+test-integration:
+	$(UV) run python integration/examples/tool_call_stress_test.py --auto-serve
+
+agent:
+	$(UV) run python integration/examples/coding_agent_cli.py --workspace . --task "$(TASK)"
 
 lab:
 	$(UV) run jupyter lab --ip=127.0.0.1 --port=8888 --no-browser
