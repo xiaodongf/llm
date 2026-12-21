@@ -1,4 +1,4 @@
-.PHONY: help bootstrap download-all download-p1 download-gemma gpu-status gpu-inspect serve stop ui bench lab
+.PHONY: help bootstrap download-all download-p1 download-gemma gpu-status gpu-inspect serve stop ui bench inspect-p2 inspect-view lab
 
 SHELL := /bin/bash
 UV := $(HOME)/.local/bin/uv
@@ -17,6 +17,8 @@ help:
 	@echo "  make stop          Stop running llama-swap, llama-server, and Open WebUI processes"
 	@echo "  make ui            Start Open WebUI on 127.0.0.1:3000 (zero-sudo via uvx)"
 	@echo "  make bench         Run Phase 1 Qwen4 hardware & feature benchmarks -> reports/phase1_benchmarks.md"
+	@echo "  make inspect-p2    Run Phase 2 behavioral suite (Exp 2.1 Engram KL, Exp 2.2 Inspect AI, Exp 2.3 MTP)"
+	@echo "  make inspect-view  Open Inspect AI web viewer on /mnt/data2/llm-store/eval_logs/inspect_effort"
 	@echo "  make lab           Launch JupyterLab with qwen4-lab & sae-sidecar kernels"
 
 bootstrap:
@@ -49,6 +51,15 @@ ui:
 
 bench:
 	$(UV) run python scripts/benchmark_qwen4.py
+
+inspect-p2:
+	$(UV) run python inspection/phase2_behavioral/engram_kl_ablation.py
+	$(UV) run python inspection/phase2_behavioral/reasoning_effort_eval.py
+	$(UV) run python inspection/phase2_behavioral/mtp_acceptance_profiler.py
+	$(UV) run python inspection/phase2_behavioral/build_phase2_report.py
+
+inspect-view:
+	$(UV) run inspect view --log-dir /mnt/data2/llm-store/eval_logs/inspect_effort --host 127.0.0.1 --port 7575
 
 lab:
 	$(UV) run jupyter lab --ip=127.0.0.1 --port=8888 --no-browser
