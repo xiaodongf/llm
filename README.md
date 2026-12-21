@@ -15,14 +15,12 @@ make bootstrap
 # 2. Pre-fetch pinned offline bundles (~202 GB) into /mnt/data2/llm-store
 make download-all
 
-# 3. Start local OpenAI-compatible serving gateway (127.0.0.1:8080: qwen4-daily, qwen4-vision, qwen4-max)
-make serve
+# 3. Launch the unified Qwen4 Workbench Dashboard (http://127.0.0.1:8500)
+#    Includes 1-click llama-swap Start/Stop, Chat & Vision, Coding Agent Studio,
+#    Repo Q&A & Diff Refactorer, 9 interactive Phase 2/3 Plotly charts, & GPU telemetry
+make dashboard
 
-# 4. (Optional, in another terminal) Start Open WebUI visual playground (127.0.0.1:3000)
-make ui
-
-# 5. Run coding agent CLI against any local workspace (read-only by default; add --allow-write --allow-exec to edit/test)
-make agent TASK="Explain how gpu_guard.py protects VRAM and host swap."
+# (Or use CLI directly: make serve | make ui | make agent TASK="...")
 
 # 6. Run offline unit tests & live Phase 4 end-to-end integration tests
 make test-unit

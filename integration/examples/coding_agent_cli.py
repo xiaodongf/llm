@@ -19,11 +19,13 @@ Examples:
 from __future__ import annotations
 
 import argparse
+from collections.abc import Callable
 import fnmatch
 import json
 import re
 import subprocess
 import sys
+import threading
 from pathlib import Path
 from typing import Any
 
@@ -388,8 +390,14 @@ def run_coding_agent(
     max_turns: int = 8,
     max_tokens: int = 2048,
     verbose: bool = True,
+    on_event: Callable[[dict[str, Any]], None] | None = None,
+    cancel_event: threading.Event | None = None,
 ) -> AgentRunResult:
     """Run a multi-turn coding agent loop against local Qwen4 (`qwen4-daily`)."""
+    def _emit(ev: dict[str, Any]) -> None:
+        if on_event is not None:
+            on_event(ev)
+
     cli = client or Qwen4Client(Qwen4Config())
     tools = WorkspaceTools(workspace, allow_write=allow_write, allow_exec=allow_exec)
     schemas = tools.openai_schemas()
@@ -407,8 +415,26 @@ def run_coding_agent(
     preserved_turns = 0
     final_answer = ""
     used_model = model or cli.config.default_model
+    aborted = False
+
+    _emit(
+        {
+            "type": "agent_start",
+            "workspace": str(tools.root),
+            "model": used_model,
+            "reasoning_effort": reasoning_effort,
+            "allow_write": allow_write,
+            "allow_exec": allow_exec,
+            "max_turns": max_turns,
+        }
+    )
 
     for turn in range(1, max_turns + 1):
+        if cancel_event is not None and cancel_event.is_set():
+            aborted = True
+            final_answer = "(Aborted by user.)"
+            break
+        _emit({"type": "turn_start", "turn": turn, "max_turns": max_turns})
         resp = cli.chat(
             messages,
             model=used_model,
@@ -426,9 +452,22 @@ def run_coding_agent(
             decode_speeds.append(resp.telemetry.decode_tok_per_s)
 
         assistant_msg = resp.as_assistant_message(preserve_thinking=preserve_thinking)
-        if "reasoning_content" in assistant_msg:
+        preserved = "reasoning_content" in assistant_msg
+        if preserved:
             preserved_turns += 1
         messages.append(assistant_msg)
+
+        _emit(
+            {
+                "type": "turn_response",
+                "turn": turn,
+                "reasoning_content": resp.reasoning_content,
+                "content": resp.content,
+                "preserved_thinking": preserved,
+                "n_tool_calls": len(resp.tool_calls),
+                "telemetry": resp.telemetry.model_dump(),
+            }
+        )
 
         if verbose:
             tps = f"{resp.telemetry.decode_tok_per_s:.1f} tok/s" if resp.telemetry.decode_tok_per_s else "n/a"
@@ -443,6 +482,19 @@ def run_coding_agent(
             break
 
         for tc in resp.tool_calls:
+            if cancel_event is not None and cancel_event.is_set():
+                aborted = True
+                final_answer = "(Aborted by user.)"
+                break
+            _emit(
+                {
+                    "type": "tool_call",
+                    "turn": turn,
+                    "tool_name": tc.name,
+                    "arguments": tc.arguments,
+                    "parse_error": tc.parse_error,
+                }
+            )
             if tc.parse_error:
                 ok = False
                 out_text = f"Argument parse error: {tc.parse_error}. Retry with valid JSON object."
@@ -457,6 +509,15 @@ def run_coding_agent(
                     output_preview=out_text[:300],
                 )
             )
+            _emit(
+                {
+                    "type": "tool_result",
+                    "turn": turn,
+                    "tool_name": tc.name,
+                    "ok": ok,
+                    "output": out_text[:4000],
+                }
+            )
             if verbose:
                 status = "[green]OK[/green]" if ok else "[red]ERR[/red]"
                 console.print(f"  {status} [cyan]{tc.name}[/cyan]({json.dumps(tc.arguments)})")
@@ -468,6 +529,8 @@ def run_coding_agent(
                     "content": out_text,
                 }
             )
+        if aborted:
+            break
     else:
         final_answer = "(Reached max_turns without final response.)"
 
@@ -486,8 +549,9 @@ def run_coding_agent(
         total_latency_s=round(total_latency, 3),
         mean_decode_tok_per_s=mean_tps,
         preserved_thinking_turns=preserved_turns,
-        success=bool(final_answer) and not final_answer.startswith("(Reached max_turns"),
+        success=(not aborted) and bool(final_answer) and not final_answer.startswith("(Reached max_turns"),
     )
+    _emit({"type": "agent_done", "result": result.model_dump()})
     if verbose:
         console.print(Panel(result.final_answer, title=f"Qwen4 Agent Answer ({used_model})", border_style="green"))
     return result

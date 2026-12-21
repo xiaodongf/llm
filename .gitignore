@@ -36,3 +36,7 @@ tmp/
 .DS_Store
 .vscode/
 .idea/
+
+# Dashboard frontend build artifacts
+dashboard/frontend/node_modules/
+dashboard/frontend/dist/

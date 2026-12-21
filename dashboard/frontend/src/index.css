@@ -1,0 +1,76 @@
+@import "tailwindcss";
+@import "highlight.js/styles/github-dark.css";
+
+@layer base {
+  body {
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: #0a0d14;
+    color: #e2e8f0;
+  }
+
+  code, pre {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+}
+
+/* Custom slim scrollbars for dark IDE look */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #283448;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3b4d6b;
+}
+
+/* Markdown prose styling */
+.md-prose h1 { font-size: 1.35rem; font-weight: 700; margin: 0.9rem 0 0.5rem; color: #f8fafc; }
+.md-prose h2 { font-size: 1.12rem; font-weight: 600; margin: 0.9rem 0 0.45rem; color: #e2e8f0; border-bottom: 1px solid #1e293b; padding-bottom: 0.25rem; }
+.md-prose h3 { font-size: 1rem; font-weight: 600; margin: 0.7rem 0 0.35rem; color: #cbd5e1; }
+.md-prose p { margin: 0.45rem 0; line-height: 1.62; }
+.md-prose ul { list-style: disc; padding-left: 1.35rem; margin: 0.45rem 0; }
+.md-prose ol { list-style: decimal; padding-left: 1.35rem; margin: 0.45rem 0; }
+.md-prose li { margin: 0.2rem 0; line-height: 1.55; }
+.md-prose a { color: #38bdf8; text-decoration: underline; text-underline-offset: 2px; }
+.md-prose blockquote { border-left: 3px solid #38bdf8; padding-left: 0.85rem; color: #94a3b8; margin: 0.6rem 0; }
+.md-prose code:not(pre code) {
+  background: rgba(56, 189, 248, 0.12);
+  color: #7dd3fc;
+  padding: 0.12rem 0.35rem;
+  border-radius: 0.3rem;
+  font-size: 0.84em;
+}
+.md-prose pre {
+  background: #0b101b;
+  border: 1px solid #1e293b;
+  border-radius: 0.55rem;
+  padding: 0.85rem 1rem;
+  overflow-x: auto;
+  margin: 0.65rem 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  position: relative;
+}
+.md-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.7rem 0;
+  font-size: 0.84rem;
+}
+.md-prose th, .md-prose td {
+  border: 1px solid #1e293b;
+  padding: 0.45rem 0.65rem;
+  text-align: left;
+}
+.md-prose th {
+  background: #131b2c;
+  color: #cbd5e1;
+  font-weight: 600;
+}
+.md-prose hr { border-color: #1e293b; margin: 1rem 0; }

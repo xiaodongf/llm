@@ -1,4 +1,4 @@
-.PHONY: help bootstrap download-all download-p1 download-gemma gpu-status gpu-inspect serve stop ui bench inspect-p2 inspect-p3 inspect-sae inspect-view test-unit test-integration agent lab
+.PHONY: help bootstrap download-all download-p1 download-gemma gpu-status gpu-inspect serve stop ui dashboard dashboard-build bench inspect-p2 inspect-p3 inspect-sae inspect-view test-unit test-integration agent lab
 
 SHELL := /bin/bash
 UV := $(HOME)/.local/bin/uv
@@ -16,6 +16,8 @@ help:
 	@echo "  make serve         Start llama-swap on 127.0.0.1:8080 (OpenAI-compatible endpoint)"
 	@echo "  make stop          Stop running llama-swap, llama-server, and Open WebUI processes"
 	@echo "  make ui            Start Open WebUI on 127.0.0.1:3000 (zero-sudo via uvx)"
+	@echo "  make dashboard     Start unified Qwen4 Workbench Dashboard on http://127.0.0.1:8500"
+	@echo "  make dashboard-build Build React/TS frontend bundle into dashboard/frontend/dist"
 	@echo "  make bench         Run Phase 1 Qwen4 hardware & feature benchmarks -> reports/phase1_benchmarks.md"
 	@echo "  make inspect-p2    Run Phase 2 behavioral suite (Exp 2.1 Engram KL, Exp 2.2 Inspect AI, Exp 2.3 MTP)"
 	@echo "  make inspect-p3    Run Phase 3 white-box Qwen4 FP8 suite (Exp 3.1..3.5 + report)"
@@ -53,6 +55,13 @@ stop:
 
 ui:
 	bash scripts/start_webui.sh
+
+dashboard-build:
+	cd dashboard/frontend && npm install --no-audit --no-fund && npm run build
+
+dashboard:
+	@test -f dashboard/frontend/dist/index.html || $(MAKE) dashboard-build
+	$(UV) run uvicorn dashboard.server:app --host 127.0.0.1 --port 8500
 
 bench:
 	$(UV) run python scripts/benchmark_qwen4.py
